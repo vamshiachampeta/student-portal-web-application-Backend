@@ -9,13 +9,13 @@ const addGrade = async (req, res) => {
     const { studentId, courseId, marks, grade, remarks } = req.body;
 
     if (
-  !studentId ||
-  !courseId ||
-  marks === undefined ||
-  marks === null ||
-  marks === "" ||
-  !grade
-) {
+      !studentId ||
+      !courseId ||
+      marks === undefined ||
+      marks === null ||
+      marks === "" ||
+      !grade
+    ) {
       return res.status(400).json({
         success: false,
         message: "Please provide all required grade details",
@@ -55,7 +55,6 @@ const addGrade = async (req, res) => {
     }
 
     // Professors can grade only their own courses.
-    // Admins can grade any course.
     if (
       req.user.role === "professor" &&
       course.professor.toString() !== req.user._id.toString()
@@ -92,7 +91,45 @@ const getMyGrades = async (req, res) => {
   try {
     const grades = await Grade.find({
       student: req.user._id,
-    }).populate("course", "title code credits");
+    })
+      .populate("course", "title code credits")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: grades.length,
+      grades,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+// Get grades for professor or admin
+const getAllGrades = async (req, res) => {
+  try {
+    let filter = {};
+
+    // Professors can view grades only for their own courses.
+    if (req.user.role === "professor") {
+      const courses = await Course.find({
+        professor: req.user._id,
+      }).select("_id");
+
+      const courseIds = courses.map((course) => course._id);
+
+      filter = {
+        course: { $in: courseIds },
+      };
+    }
+
+    const grades = await Grade.find(filter)
+      .populate("student", "name email")
+      .populate("course", "title code credits")
+      .sort({ createdAt: -1 });
 
     return res.status(200).json({
       success: true,
@@ -110,4 +147,5 @@ const getMyGrades = async (req, res) => {
 module.exports = {
   addGrade,
   getMyGrades,
+  getAllGrades,
 };

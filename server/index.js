@@ -12,6 +12,7 @@ const enrollmentRoutes = require("./routes/enrollmentRoutes");
 const gradeRoutes = require("./routes/gradeRoutes");
 const messageRoutes = require("./routes/messageRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
+const studentRoutes = require("./routes/studentRoutes");
 
 // Import error middleware
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
@@ -68,6 +69,7 @@ app.use("/api/enrollments", enrollmentRoutes);
 app.use("/api/grades", gradeRoutes);
 app.use("/api/messages", messageRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/students", studentRoutes);
 
 // Error handling
 app.use(notFound);

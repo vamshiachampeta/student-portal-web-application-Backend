@@ -6,11 +6,12 @@ const {
   enrollStudent,
   getMyEnrollments,
   updateEnrollmentStatus,
+  getAllEnrollments,
 } = require("../controllers/enrollmentController");
 
 const { protect, authorizeRoles } = require("../middleware/authMiddleware");
 
-// Students can submit enrollment requests
+// Students register for courses
 router.post(
   "/",
   protect,
@@ -18,7 +19,7 @@ router.post(
   enrollStudent
 );
 
-// Students can view their own enrollments
+// Students view their own enrollments
 router.get(
   "/my",
   protect,
@@ -26,7 +27,15 @@ router.get(
   getMyEnrollments
 );
 
-// Professors and admins can approve or reject enrollment requests
+// Professors and admins view enrollment requests
+router.get(
+  "/all",
+  protect,
+  authorizeRoles("professor", "admin"),
+  getAllEnrollments
+);
+
+// Professors and admins approve or reject requests
 router.patch(
   "/:id/status",
   protect,

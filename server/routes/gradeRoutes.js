@@ -1,14 +1,16 @@
+
 const express = require("express");
 const router = express.Router();
 
 const {
   addGrade,
   getMyGrades,
+  getAllGrades,
 } = require("../controllers/gradeController");
 
 const { protect, authorizeRoles } = require("../middleware/authMiddleware");
 
-// Only professors and admins can add grades
+// Professors and admins can add grades
 router.post(
   "/",
   protect,
@@ -22,6 +24,14 @@ router.get(
   protect,
   authorizeRoles("student"),
   getMyGrades
+);
+
+// Professors and admins can view student grades
+router.get(
+  "/all",
+  protect,
+  authorizeRoles("professor", "admin"),
+  getAllGrades
 );
 
 module.exports = router;

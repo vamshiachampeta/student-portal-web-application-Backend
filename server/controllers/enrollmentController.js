@@ -132,8 +132,46 @@ const updateEnrollmentStatus = async (req, res) => {
   }
 };
 
+
+// Get enrollment requests for professor or admin
+const getAllEnrollments = async (req, res) => {
+  try {
+    let filter = {};
+
+    // Professors can view only enrollments for their courses.
+    if (req.user.role === "professor") {
+      const courses = await Course.find({
+        professor: req.user._id,
+      }).select("_id");
+
+      const courseIds = courses.map((course) => course._id);
+
+      filter = {
+        course: { $in: courseIds },
+      };
+    }
+
+    const enrollments = await Enrollment.find(filter)
+      .populate("student", "name email")
+      .populate("course", "title code credits")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: enrollments.length,
+      enrollments,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   enrollStudent,
   getMyEnrollments,
   updateEnrollmentStatus,
+  getAllEnrollments,
 };
